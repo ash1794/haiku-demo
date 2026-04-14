@@ -1,4 +1,96 @@
 # RPI Framework Experiment: Contest Scoreboard
+
+A live classroom demo comparing two AI-generated implementations of the same
+project — built with the **same cheap model (Claude Haiku)**, but with and
+without a structured Research → Plan → Implement pipeline.
+
+---
+
+## What's in this repo
+
+```
+haiku-demo/
+├── README.md               ← you are here (analysis report)
+├── raw-haiku/              ← Condition A: direct strong prompt → Haiku
+│   ├── scoreboard.py       main entry point
+│   ├── contest_utils.py    scoring logic
+│   ├── test_scoreboard.py  17 tests
+│   └── sample_submissions.csv
+└── rpi-haiku/              ← Condition B: Sonnet (R+P) → Haiku (I)
+    ├── main.py             CLI entry point
+    ├── scoring.py          data models + scoring logic
+    ├── requirements.txt
+    ├── sample_data.csv
+    ├── tests/
+    │   └── test_scoring.py  27 tests
+    └── docs/superpowers/
+        ├── specs/           design specification (Sonnet output)
+        └── plans/           step-by-step implementation plan (Sonnet output)
+```
+
+---
+
+## How to run each version
+
+**RAW Haiku**
+```bash
+cd raw-haiku
+python scoreboard.py sample_submissions.csv
+python test_scoreboard.py   # run tests
+```
+
+**RPI Haiku**
+```bash
+cd rpi-haiku
+pip install -r requirements.txt
+python main.py sample_data.csv
+pytest tests/                # run tests
+```
+
+---
+
+## The Demo Test Cases
+
+### Penalty Trap (the critical one)
+
+Create `trap.csv`:
+```csv
+username,problem_id,timestamp,verdict
+alice,A,10,WA
+alice,A,20,WA
+alice,A,30,AC
+alice,A,40,WA
+```
+
+Run both:
+```bash
+cd raw-haiku  && python scoreboard.py ../trap.csv
+cd ../rpi-haiku && python main.py ../trap.csv
+```
+
+**Correct penalty:** `30 + (2 × 20) = 70` (WAs before AC only; post-AC WA ignored)
+
+- RAW Haiku: `90` — wrong
+- RPI Haiku: `70` — correct
+
+### Zero-Solve Display
+
+```csv
+username,problem_id,timestamp,verdict
+alice,A,10,AC
+bob,A,20,WA
+```
+
+Both versions show bob on the leaderboard (no crash, no exclusion), but their
+handling differs — see the full analysis below.
+
+---
+
+## Full Analysis Report
+
+---
+
+# RPI Framework Experiment: Contest Scoreboard
 ## RAW Haiku vs. RPI Haiku — Comprehensive Comparison Report
 
 **Hypothesis:** Same cheapest implementation model (Claude Haiku), better planning
@@ -71,7 +163,7 @@ elif sub.verdict == "AC" and ac_time is None:
 # Ignore anything after first AC
 ```
 
-**Demo test case** (the "Penalty Trap" from the experiment plan):
+**Demo test case** (the "Penalty Trap"):
 
 ```csv
 username,problem_id,timestamp,verdict
