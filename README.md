@@ -11,6 +11,7 @@ without a structured Research → Plan → Implement pipeline.
 ```
 haiku-demo/
 ├── README.md               ← you are here (analysis report)
+├── trap.csv                ← shared demo input for the Penalty Trap test
 ├── raw-haiku/              ← Condition A: direct strong prompt → Haiku
 │   ├── scoreboard.py       main entry point
 │   ├── contest_utils.py    scoring logic
@@ -53,16 +54,8 @@ pytest tests/                # run tests
 
 ### Penalty Trap (the critical one)
 
-Create `trap.csv`:
-```csv
-username,problem_id,timestamp,verdict
-alice,A,10,WA
-alice,A,20,WA
-alice,A,30,AC
-alice,A,40,WA
-```
+`trap.csv` is included at the repo root. Run both versions against it:
 
-Run both:
 ```bash
 cd raw-haiku  && python scoreboard.py ../trap.csv
 cd ../rpi-haiku && python main.py ../trap.csv

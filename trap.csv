@@ -1,0 +1,5 @@
+username,problem_id,timestamp,verdict
+alice,A,10,WA
+alice,A,20,WA
+alice,A,30,AC
+alice,A,40,WA
